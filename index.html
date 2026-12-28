@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Grammar Revision</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    /* Unique soft gradient theme per slide */
+    body.theme-0 {
+      background: linear-gradient(135deg, #f5f7ff 0%, #e0e7ff 38%, #f3e8ff 72%, #fff1f2 100%);
+    }
+    body.theme-1 {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 45%, #ede9fe 100%);
+    }
+    body.theme-2 {
+      background: linear-gradient(135deg, #ecfdf5 0%, #ccfbf1 48%, #e0f2fe 100%);
+    }
+    body.theme-3 {
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 45%, #ffe4e6 100%);
+    }
+    body.theme-4 {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 48%, #f3e8ff 100%);
+    }
+    body.theme-5 {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #312e81 100%);
+    }
+
+    /* Glassmorphism surface */
+    .glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.12);
+    }
+
+    .glass-dark {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 25px 60px -20px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Slide transition */
+    .slide {
+      display: none;
+      animation: slideFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide.active {
+      display: block;
+    }
+    @keyframes slideFade {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Answer reveal animation */
+    .answer-box {
+      animation: reveal 0.25s ease forwards;
+    }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom select styling */
+    select.quiz-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      padding-right: 2.1rem;
+    }
+
+    /* Subtle scrollbar inside modal */
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.3);
+      border-radius: 999px;
+    }
+
+    /* Input states */
+    .state-correct {
+      border-color: #10b981 !important;
+      background-color: #ecfdf5 !important;
+      color: #065f46 !important;
+    }
+    .state-wrong {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+    }
+
+    /* Part C: clickable word tokens */
+    .word-token {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      margin: 2px 1px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .word-token:hover {
+      background-color: rgba(99, 102, 241, 0.1);
+      border-color: rgba(99, 102, 241, 0.28);
+    }
+    .word-token.selected {
+      background-color: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      font-weight: 600;
+    }
+    .word-token.fixed-pending {
+      background-color: #e0e7ff;
+      border-color: #6366f1;
+      color: #3730a3;
+      font-weight: 600;
+    }
+    .word-token.token-correct {
+      background-color: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+      font-weight: 600;
+    }
+    .word-token.token-wrong {
+      background-color: #fef2f2 !important;
+      border-color: #ef4444 !important;
+      color: #991b1b !important;
+      text-decoration: line-through;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="theme-0 text-slate-800 flex flex-col">
+
+  <!-- Top Navigation & 50-Minute Timer Bar -->
+  <header class="sticky top-0 z-30 w-full px-4 sm:px-6 pt-3 pb-2">
+    <div id="topBar" class="max-w-5xl mx-auto glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 transition-colors duration-500">
+      <!-- Brand / Slide Jump -->
+      <button onclick="goToSlide(0)" class="flex items-center gap-2.5 text-left group">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition">
+          G
+        </span>
+        <div>
+          <div id="headerTitle" class="text-sm font-semibold leading-tight text-slate-800">Grand Grammar Revision</div>
+          <div id="headerSub" class="text-[11px] text-slate-500 leading-tight">Interactive 50-min Lesson</div>
+        </div>
+      </button>
+
+      <!-- Progress Bar (Desktop) -->
+      <div class="hidden md:flex items-center gap-2 flex-1 max-w-xs mx-4">
+        <span id="slideCounterTop" class="text-xs font-medium text-slate-500 tabular-nums w-10">1 / 6</span>
+        <div class="h-1.5 flex-1 bg-slate-200/80 rounded-full overflow-hidden">
+          <div id="topProgress" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500" style="width: 16.66%"></div>
+        </div>
+      </div>
+
+      <!-- 50-minute Lesson Timer Widget -->
+      <div class="flex items-center gap-1.5 bg-slate-900/5 rounded-xl px-2.5 py-1.5">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path stroke-linecap="round" d="M12 7v5l3 2"></path>
+        </svg>
+        <span id="timerDisplay" class="text-xs sm:text-sm font-semibold tabular-nums text-slate-700 w-12 text-center">50:00</span>
+        <button id="timerToggleBtn" onclick="toggleTimer()" title="Start / Pause timer" class="px-2 py-0.5 text-[11px] font-medium rounded-lg bg-white text-slate-700 hover:bg-slate-100 shadow-sm transition">
+          Start
+        </button>
+        <button onclick="resetTimer()" title="Reset timer" class="p-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-white/70 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28">
+    <!-- Slide 0: Title Slide -->
+    <section id="slide-0" class="slide active">
+      <div class="glass rounded-3xl p-6 sm:p-10 md:p-12 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium mb-6 border border-indigo-100">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+          50-Minute Revision Lesson
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-500 bg-clip-text text-transparent mb-4">
+          Grand Grammar Revision
+        </h1>
+        <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+          Інтерактивний урок повторення ключової граматики. Оберіть тему нижче або розпочніть по порядку — кожен слайд має детальну теорію, вправи на правила та практику в реченнях.
+        </p>
+
+        <!-- Clickable Topic Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-3xl mx-auto mb-10">
+          <button onclick="goToSlide(1)" class="group p-5 rounded-2xl bg-white/80 border border-indigo-100 hover:border-indigo-300 hover:shadow-lg transition text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Topic 1</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">~12 min</span>
+            </div>
+            <h3 class="font-bold text-slate-800 group-hover:text-indigo-700 transition">Infinitives & Gerunds</h3>
+            <p class="text-xs text-slate-500 mt-1">to infinitive • bare infinitive • gerund</p>
+          </button>
+
+          <button onclick="goToSlide(2)" class="group p-5 rounded-2xl bg-white/80 border border-teal-100 hover:border-teal-300 hover:shadow-lg transition text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-teal-600">Topic 2</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-600">~12 min</span>
+            </div>
+            <h3 class="font-bold text-slate-800 group-hover:text-teal-700 transition">Future Tenses</h3>
+            <p class="text-xs text-slate-500 mt-1">will • going to • present continuous • present simple</p>
+          </button>
+
+          <button onclick="goToSlide(3)" class="group p-5 rounded-2xl bg-white/80 border border-orange-100 hover:border-orange-300 hover:shadow-lg transition text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-orange-600">Topic 3</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">~10 min</span>
+            </div>
+            <h3 class="font-bold text-slate-800 group-hover:text-orange-700 transition">Polite Requests & Offers</h3>
+            <p class="text-xs text-slate-500 mt-1">shall I/we • would like • could/can I/you</p>
+          </button>
+
+          <button onclick="goToSlide(4)" class="group p-5 rounded-2xl bg-white/80 border border-pink-100 hover:border-pink-300 hover:shadow-lg transition text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Topic 4</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-50 text-pink-600">~13 min</span>
+            </div>
+            <h3 class="font-bold text-slate-800 group-hover:text-pink-700 transition">Articles & Quantifiers</h3>
+            <p class="text-xs text-slate-500 mt-1">a/an, the, zero • many, much, a lot, little, few, too, enough</p>
+          </button>
+        </div>
+
+        <button onclick="goToSlide(1)" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold shadow-lg shadow-indigo-500/25 hover:opacity-95 hover:scale-[1.02] transition">
+          Start Lesson
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Slide 1: Topic 1 -->
+    <section id="slide-1" class="slide"></section>
+
+    <!-- Slide 2: Topic 2 -->
+    <section id="slide-2" class="slide"></section>
+
+    <!-- Slide 3: Topic 3 -->
+    <section id="slide-3" class="slide"></section>
+
+    <!-- Slide 4: Topic 4 -->
+    <section id="slide-4" class="slide"></section>
+
+    <!-- Slide 5: Wrap-up & Summary -->
+    <section id="slide-5" class="slide">
+      <div class="glass-dark rounded-3xl p-6 sm:p-10 text-white">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-indigo-200 text-xs font-medium mb-3">
+              ~3 min • Wrap-up
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Lesson Summary</h2>
+            <p class="text-slate-300 mt-1 text-sm sm:text-base">Чудова робота! Ось ваші результати за всі 4 граматичні теми.</p>
+          </div>
+          <div class="text-left sm:text-right bg-white/10 rounded-2xl px-6 py-4 border border-white/10">
+            <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold">Total Score</div>
+            <div id="totalScoreDisplay" class="text-3xl sm:text-4xl font-extrabold tabular-nums mt-0.5">0 / 81</div>
+            <div id="totalPercentDisplay" class="text-xs text-slate-300 mt-0.5">0% completed</div>
+          </div>
+        </div>
+
+        <div id="summaryCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+          <p id="encouragementText" class="text-sm text-indigo-200">
+            Перевірте вправи на попередніх слайдах, щоб побачити свій повний результат.
+          </p>
+          <button onclick="resetAllExercises()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition">
+            Reset All Exercises
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Presentation Navigation Bar -->
+  <footer class="fixed bottom-4 inset-x-0 z-30 px-4 pointer-events-none">
+    <div id="bottomBar" class="max-w-md mx-auto glass rounded-2xl px-3 py-2 flex items-center justify-between gap-2 pointer-events-auto shadow-xl">
+      <button id="prevBtn" onclick="prevSlide()" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-900/5 disabled:opacity-35 disabled:cursor-not-allowed flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        <span class="hidden sm:inline">Previous</span>
+      </button>
+
+      <div id="slideDots" class="flex items-center gap-1.5"></div>
+
+      <button id="nextBtn" onclick="nextSlide()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-35 disabled:cursor-not-allowed flex items-center gap-1.5 transition">
+        <span class="hidden sm:inline">Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Grammar Review Modal -->
+  <div id="reviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" onclick="handleModalBackdrop(event)">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-[reveal_0.25s_ease]">
+      <div id="modalHeader" class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Повторення / Grammar Review</div>
+          <h3 id="modalTitle" class="text-lg sm:text-xl font-bold text-slate-800"></h3>
+        </div>
+        <button onclick="closeReviewModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="modalTabs" class="hidden px-6 pt-3 border-b border-slate-100 gap-2"></div>
+      <div id="modalBody" class="px-6 py-5 overflow-y-auto modal-scroll text-sm text-slate-700 space-y-4"></div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button onclick="closeReviewModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+          Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       DATA: 4 Grammar Topics with Theory & Interactive Exercises
+       ============================================================ */
+    const TOPICS = [
+      {
+        id: 't1',
+        slideIndex: 1,
+        badge: 'Topic 1',
+        time: '~12 min',
+        title: 'Infinitives & Gerunds',
+        subtitle: 'to infinitive • bare infinitive • gerund (verb-ing)',
+        accent: 'indigo',
+        btnClass: 'from-indigo-600 to-violet-600',
+        pillClass: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+        reviewTitle: 'Infinitives & Gerunds — Правила',
+        reviewHtml: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <div class="font-bold text-indigo-800 mb-2">1. To-Infinitive (to + V)</div>
+              <ul class="space-y-1.5 text-xs leading-relaxed text-slate-700">
+                <li>• Після дієслів: <b>want, need, decide, promise, hope, plan, agree, offer, learn, would like</b></li>
+                <li>• Після прикметників: <i>It is easy <b>to learn</b>.</i></li>
+                <li>• Для мети (щоб): <i>I went to the shop <b>to buy</b> milk.</i></li>
+              </ul>
+              <div class="mt-3 p-2.5 rounded-xl bg-white text-xs text-indigo-900 font-medium">
+                I want <b>to travel</b> this summer.
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-100">
+              <div class="font-bold text-violet-800 mb-2">2. Bare Infinitive (V без to)</div>
+              <ul class="space-y-1.5 text-xs leading-relaxed text-slate-700">
+                <li>• Після модальних дієслів: <b>can, could, must, should, may, might, will, would</b></li>
+                <li>• Після <b>let</b> та <b>make</b> (make someone do sth): <i>She made me <b>smile</b>.</i></li>
+                <li>• У конструкціях <b>would rather / had better</b>.</li>
+              </ul>
+              <div class="mt-3 p-2.5 rounded-xl bg-white text-xs text-violet-900 font-medium">
+                You must <b>finish</b> your work now.
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+              <div class="font-bold text-sky-800 mb-2">3. Gerund (V-ing)</div>
+              <ul class="space-y-1.5 text-xs leading-relaxed text-slate-700">
+                <li>• Після дієслів: <b>enjoy, like, love, hate, mind, finish, stop, avoid, suggest, keep</b></li>
+                <li>• Після прийменників: <b>good at, interested in, afraid of, before, after, without</b></li>
+                <li>• Як підмет речення: <i><b>Swimming</b> is healthy.</i></li>
+              </ul>
+              <div class="mt-3 p-2.5 rounded-xl bg-white text-xs text-sky-900 font-medium">
+                He enjoys <b>reading</b> before bed.
+              </div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs leading-relaxed">
+            <b>Швидка підказка:</b>
+            <span class="ml-1"><i>would like</i> → <b>to + V</b>, але <i>like / love / enjoy</i> → <b>V-ing</b>. Після модальних дієслів (<i>can, should, must</i>) ніколи не ставимо <i>to</i>!</span>
+          </div>
+        `,
+        partA: {
+          title: 'Part A — Grammar Rules (5 items)',
+          instruction: 'Оберіть правильне граматичне правило для кожної конструкції.',
+          items: [
+            {
+              prompt: 'After modal verbs like <b>can, must, should, will</b> we use:',
+              type: 'select',
+              options: ['to + verb', 'bare infinitive (verb)', 'gerund (verb-ing)'],
+              answer: 'bare infinitive (verb)',
+              hint: 'Після модальних дієслів частка "to" не потрібна.'
+            },
+            {
+              prompt: 'After verbs like <b>enjoy, finish, mind, avoid</b> we use:',
+              type: 'select',
+              options: ['to + verb', 'bare infinitive (verb)', 'gerund (verb-ing)'],
+              answer: 'gerund (verb-ing)',
+              hint: 'Ці дієслова завжди вимагають форму з -ing.'
+            },
+            {
+              prompt: 'After verbs like <b>want, decide, hope, promise</b> we use:',
+              type: 'select',
+              options: ['to + verb', 'bare infinitive (verb)', 'gerund (verb-ing)'],
+              answer: 'to + verb',
+              hint: 'Це дієслова наміру/плану — вживаємо to-infinitive.'
+            },
+            {
+              prompt: 'After prepositions like <b>good at, interested in, before, after</b> we use:',
+              type: 'select',
+              options: ['to + verb', 'bare infinitive (verb)', 'gerund (verb-ing)'],
+              answer: 'gerund (verb-ing)',
+              hint: 'Після прийменників дієслово має закінчення -ing.'
+            },
+            {
+              prompt: 'To show the <b>purpose</b> of an action (<i>I went out ___ some bread</i>) we use:',
+              type: 'select',
+              options: ['to + verb', 'bare infinitive (verb)', 'gerund (verb-ing)'],
+              answer: 'to + verb',
+              hint: 'Щоб пояснити «навіщо? / щоб що зробити?», вживаємо to + V.'
+            }
+          ]
+        },
+        partB: {
+          title: 'Part B — Sentence Practice (9 sentences)',
+          instruction: 'Оберіть правильну форму дієслова в кожному реченні.',
+          items: [
+            {
+              before: 'She wants', after: 'a new phone next month.',
+              type: 'select', options: ['to buy', 'buy', 'buying'],
+              answer: 'to buy', hint: 'Після want → to + V.'
+            },
+            {
+              before: 'You should', after: 'more water every day.',
+              type: 'select', options: ['to drink', 'drink', 'drinking'],
+              answer: 'drink', hint: 'should — модальне дієслово → bare infinitive.'
+            },
+            {
+              before: 'They enjoy', after: 'board games on Fridays.',
+              type: 'select', options: ['to play', 'play', 'playing'],
+              answer: 'playing', hint: 'Після enjoy → verb-ing.'
+            },
+            {
+              before: 'He decided', after: 'to London for a week.',
+              type: 'select', options: ['to go', 'go', 'going'],
+              answer: 'to go', hint: 'Після decide → to + V.'
+            },
+            {
+              before: 'My parents let me', after: 'out until 10 p.m.',
+              type: 'select', options: ['to stay', 'stay', 'staying'],
+              answer: 'stay', hint: 'let someone do something → bare infinitive.'
+            },
+            {
+              before: 'Anna is very good at', after: 'foreign languages.',
+              type: 'select', options: ['to learn', 'learn', 'learning'],
+              answer: 'learning', hint: 'Після прийменника at → verb-ing.'
+            },
+            {
+              before: 'I called him', after: 'about the meeting tomorrow.',
+              type: 'select', options: ['to ask', 'ask', 'asking'],
+              answer: 'to ask', hint: 'Мета дії (щоб запитати) → to + V.'
+            },
+            {
+              before: 'Would you mind', after: 'the window? It is cold.',
+              type: 'select', options: ['to close', 'close', 'closing'],
+              answer: 'closing', hint: 'Після mind → verb-ing.'
+            },
+            {
+              before: 'We must', after: 'quietly inside the library.',
+              type: 'select', options: ['to speak', 'speak', 'speaking'],
+              answer: 'speak', hint: 'must — модальне дієслово → bare infinitive.'
+            }
+          ]
+        },
+        partC: {
+          title: 'Part C · Find & Fix the Mistake (7 sentences)',
+          instruction: 'Знайди та виправ помилку: натисни на неправильне слово та впиши правильне.',
+          items: [
+            {
+              sentence: 'She enjoys to swim in the sea every summer.',
+              errorIndex: 2,
+              wrongWord: 'to swim',
+              correctWord: 'swimming',
+              tokens: ['She', 'enjoys', 'to', 'swim', 'in', 'the', 'sea', 'every', 'summer.'],
+              mergeError: [2, 3],
+              hint: 'Після дієслова enjoy вживаємо герундій (verb-ing).'
+            },
+            {
+              sentence: 'I must to finish my homework before dinner.',
+              errorIndex: 2,
+              wrongWord: 'to finish',
+              correctWord: 'finish',
+              tokens: ['I', 'must', 'to', 'finish', 'my', 'homework', 'before', 'dinner.'],
+              mergeError: [2, 3],
+              hint: 'Після модального дієслова must частка "to" не потрібна.'
+            },
+            {
+              sentence: 'They decided going to the cinema tonight.',
+              errorIndex: 2,
+              wrongWord: 'going',
+              correctWord: 'to go',
+              tokens: ['They', 'decided', 'going', 'to', 'the', 'cinema', 'tonight.'],
+              hint: 'Після decide вживаємо to-infinitive (to go).'
+            },
+            {
+              sentence: 'He is afraid of to fly on airplanes.',
+              errorIndex: 4,
+              wrongWord: 'to fly',
+              correctWord: 'flying',
+              tokens: ['He', 'is', 'afraid', 'of', 'to', 'fly', 'on', 'airplanes.'],
+              mergeError: [4, 5],
+              hint: 'Після прийменника of дієслово має закінчення -ing.'
+            },
+            {
+              sentence: 'My teacher made me to repeat the sentence.',
+              errorIndex: 4,
+              wrongWord: 'to repeat',
+              correctWord: 'repeat',
+              tokens: ['My', 'teacher', 'made', 'me', 'to', 'repeat', 'the', 'sentence.'],
+              mergeError: [4, 5],
+              hint: 'Після make someone... вживаємо bare infinitive без "to".'
+            },
+            {
+              sentence: 'I went to the library for read a book.',
+              errorIndex: 5,
+              wrongWord: 'for read',
+              correctWord: 'to read',
+              tokens: ['I', 'went', 'to', 'the', 'library', 'for', 'read', 'a', 'book.'],
+              mergeError: [5, 6],
+              hint: 'Для мети дії ("щоб прочитати") вживаємо to + V.'
+            },
+            {
+              sentence: 'She promised calling me after the lesson.',
+              errorIndex: 2,
+              wrongWord: 'calling',
+              correctWord: 'to call',
+              tokens: ['She', 'promised', 'calling', 'me', 'after', 'the', 'lesson.'],
+              hint: 'Після promise вживаємо to-infinitive (to call).'
+            }
+          ]
+        }
+      },
+      {
+        id: 't2',
+        slideIndex: 2,
+        badge: 'Topic 2',
+        time: '~12 min',
+        title: 'Future Tenses',
+        subtitle: 'will • to be going to • present continuous • present simple',
+        accent: 'teal',
+        btnClass: 'from-teal-600 to-emerald-600',
+        pillClass: 'bg-teal-50 text-teal-700 border-teal-100',
+        reviewTitle: 'Future Tenses — Правила',
+        reviewHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-100">
+              <div class="font-bold text-teal-800 mb-1.5">1. will + V</div>
+              <p class="text-xs text-slate-700 leading-relaxed">Спонтанні рішення (прийняті в момент мовлення), обіцянки, пропозиції, прогнози на основі думки (<i>I think, maybe, probably</i>).</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-teal-900">It's cold. I<b>'ll close</b> the door.</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1.5">2. am/is/are going to + V</div>
+              <p class="text-xs text-slate-700 leading-relaxed">Особисті наміри та плани, а також прогнози з очевидними доказами зараз (<i>Look at those clouds!</i>).</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-emerald-900">Look! It<b>'s going to rain</b>.</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-100">
+              <div class="font-bold text-cyan-800 mb-1.5">3. Present Continuous (am/is/are + V-ing)</div>
+              <p class="text-xs text-slate-700 leading-relaxed">Фіксовані домовленості з іншими людьми або точним часом/місцем (запис до лікаря, квитки, зустріч).</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-cyan-900">I<b>'m meeting</b> Mark at 5 p.m. tomorrow.</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+              <div class="font-bold text-sky-800 mb-1.5">4. Present Simple (V / V-s)</div>
+              <p class="text-xs text-slate-700 leading-relaxed">Офіційні розклади: потяги, літаки, уроки, кіносеанси, робочі години.</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-sky-900">The train <b>leaves</b> at 8:15 a.m.</div>
+            </div>
+          </div>
+        `,
+        partA: {
+          title: 'Part A — Grammar Rules (4 items)',
+          instruction: 'Виберіть правильний майбутній час для кожної ситуації.',
+          items: [
+            {
+              prompt: 'Official timetables and schedules (trains, flights, cinema):',
+              type: 'select', options: ['will', 'to be going to', 'present continuous', 'present simple'],
+              answer: 'present simple', hint: 'Для розкладів транспорту чи подій вживаємо Present Simple.'
+            },
+            {
+              prompt: 'Spontaneous decisions, promises, and offers made right now:',
+              type: 'select', options: ['will', 'to be going to', 'present continuous', 'present simple'],
+              answer: 'will', hint: 'Рішення в момент мовлення та обіцянки → will.'
+            },
+            {
+              prompt: 'Fixed arrangements with a specific time/place (e.g., meeting a friend, dentist appointment):',
+              type: 'select', options: ['will', 'to be going to', 'present continuous', 'present simple'],
+              answer: 'present continuous', hint: 'Домовленості з точним часом → Present Continuous.'
+            },
+            {
+              prompt: 'Personal intentions/plans or predictions with clear evidence right now:',
+              type: 'select', options: ['will', 'to be going to', 'present continuous', 'present simple'],
+              answer: 'to be going to', hint: 'Намір або очевидний доказ → going to.'
+            }
+          ]
+        },
+        partB: {
+          title: 'Part B — Sentence Practice (10 sentences)',
+          instruction: 'Оберіть найкращий варіант для кожного речення.',
+          items: [
+            {
+              before: 'Look at those dark clouds! It', after: 'rain soon.',
+              type: 'select', options: ['will', 'is going to', 'is raining', 'rains'],
+              answer: 'is going to', hint: 'Є очевидний доказ (темні хмари).'
+            },
+            {
+              before: 'The last bus', after: 'at 11:30 p.m. every night.',
+              type: 'select', options: ['will leave', 'is going to leave', 'leaves', 'is leaving'],
+              answer: 'leaves', hint: 'Це офіційний розклад.'
+            },
+            {
+              before: '— The bag looks heavy. — Don’t worry, I', after: 'it for you.',
+              type: 'select', options: ['will carry', 'carry', 'am carrying', 'am going to carry'],
+              answer: 'will carry', hint: 'Спонтанна пропозиція допомоги.'
+            },
+            {
+              before: 'I', after: 'my dentist tomorrow at 3 o’clock.',
+              type: 'select', options: ['will see', 'see', 'am seeing', 'saw'],
+              answer: 'am seeing', hint: 'Фіксована домовленість з точним часом.'
+            },
+            {
+              before: 'I think people', after: 'on Mars in the future.',
+              type: 'select', options: ['will live', 'are living', 'live', 'lives'],
+              answer: 'will live', hint: 'Прогноз на основі думки (I think).'
+            },
+            {
+              before: 'This summer we', after: 'to learn Spanish. We already bought a book.',
+              type: 'select', options: ['are going', 'go', 'will go', 'went'],
+              answer: 'are going', hint: 'Особистий план/намір (are going to learn).'
+            },
+            {
+              before: 'Our English class', after: 'at 9:00 a.m. tomorrow.',
+              type: 'select', options: ['starts', 'is going to start', 'will starting', 'starting'],
+              answer: 'starts', hint: 'Розклад занять → Present Simple.'
+            },
+            {
+              before: 'I promise I', after: 'anyone your secret.',
+              type: 'select', options: ['won’t tell', 'am not telling', 'don’t tell', 'am not going tell'],
+              answer: 'won’t tell', hint: 'Обіцянка → will / won’t.'
+            },
+            {
+              before: 'We', after: 'dinner with Sarah tonight at 7 p.m. The table is booked.',
+              type: 'select', options: ['are having', 'will have', 'have', 'had'],
+              answer: 'are having', hint: 'Столик заброньовано — фіксована домовленість.'
+            },
+            {
+              before: 'Be careful! You', after: 'drop that cup of hot coffee!',
+              type: 'select', options: ['are going to', 'will to', 'drop', 'are dropping'],
+              answer: 'are going to', hint: 'Попередження на основі того, що ми бачимо зараз.'
+            }
+          ]
+        },
+        partC: {
+          title: 'Part C · Find & Fix the Mistake (7 sentences)',
+          instruction: 'Знайди та виправ помилку: натисни на неправильне слово та впиши правильне.',
+          items: [
+            {
+              sentence: 'The train will leaves at 9:15 a.m. tomorrow.',
+              errorIndex: 2,
+              wrongWord: 'will leaves',
+              correctWord: 'leaves',
+              tokens: ['The', 'train', 'will', 'leaves', 'at', '9:15', 'a.m.', 'tomorrow.'],
+              mergeError: [2, 3],
+              hint: 'Офіційний розклад → Present Simple (leaves).'
+            },
+            {
+              sentence: 'Look at the sky! It will raining very soon.',
+              errorIndex: 5,
+              wrongWord: 'will raining',
+              correctWord: 'is going to rain',
+              tokens: ['Look', 'at', 'the', 'sky!', 'It', 'will', 'raining', 'very', 'soon.'],
+              mergeError: [5, 6],
+              hint: 'Очевидний доказ зараз → is going to rain.'
+            },
+            {
+              sentence: 'I am going buy a new laptop next week.',
+              errorIndex: 2,
+              wrongWord: 'going',
+              correctWord: 'going to',
+              tokens: ['I', 'am', 'going', 'buy', 'a', 'new', 'laptop', 'next', 'week.'],
+              hint: 'Конструкція наміру: am/is/are going TO + V.'
+            },
+            {
+              sentence: 'Don’t worry, I am helping you carry those bags.',
+              errorIndex: 3,
+              wrongWord: 'am helping',
+              correctWord: 'will help',
+              tokens: ['Don’t', 'worry,', 'I', 'am', 'helping', 'you', 'carry', 'those', 'bags.'],
+              mergeError: [3, 4],
+              hint: 'Спонтанна пропозиція допомоги → will help.'
+            },
+            {
+              sentence: 'She meet her doctor at 4 p.m. on Friday.',
+              errorIndex: 1,
+              wrongWord: 'meet',
+              correctWord: 'is meeting',
+              tokens: ['She', 'meet', 'her', 'doctor', 'at', '4', 'p.m.', 'on', 'Friday.'],
+              hint: 'Фіксована домовленість з точним часом → Present Continuous.'
+            },
+            {
+              sentence: 'I promise I don’t tell anyone about it.',
+              errorIndex: 3,
+              wrongWord: 'don’t',
+              correctWord: 'won’t',
+              tokens: ['I', 'promise', 'I', 'don’t', 'tell', 'anyone', 'about', 'it.'],
+              hint: 'Обіцянка → will / won’t.'
+            },
+            {
+              sentence: 'What time is the film start tonight?',
+              errorIndex: 2,
+              wrongWord: 'is',
+              correctWord: 'does',
+              tokens: ['What', 'time', 'is', 'the', 'film', 'start', 'tonight?'],
+              hint: 'Розклад фільмів → Present Simple питання (does).'
+            }
+          ]
+        }
+      },
+      {
+        id: 't3',
+        slideIndex: 3,
+        badge: 'Topic 3',
+        time: '~10 min',
+        title: 'Polite Requests & Offers',
+        subtitle: 'shall I/we • would like • could/can I/you',
+        accent: 'orange',
+        btnClass: 'from-orange-500 to-rose-500',
+        pillClass: 'bg-orange-50 text-orange-700 border-orange-100',
+        reviewTitle: 'Polite Requests & Offers — Правила',
+        reviewHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-100">
+              <div class="font-bold text-orange-800 mb-1.5">Shall I / Shall we ...?</div>
+              <p class="text-xs text-slate-700 leading-relaxed"><b>Shall I...?</b> — пропозиція допомоги (<i>Мені зробити...?</i>).<br><b>Shall we...?</b> — пропозиція зробити щось разом (<i>Може, ми...?</i>).</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-orange-900"><b>Shall I</b> open the window? / <b>Shall we</b> order pizza?</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100">
+              <div class="font-bold text-amber-800 mb-1.5">Would like (+ noun / to V)</div>
+              <p class="text-xs text-slate-700 leading-relaxed">Ввічливий спосіб сказати «хочу» або запропонувати щось (<i>Would you like...?</i>).</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-amber-900">I<b>’d like</b> a tea, please. / <b>Would you like to</b> sit down?</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100">
+              <div class="font-bold text-rose-800 mb-1.5">Can I / Could I ...?</div>
+              <p class="text-xs text-slate-700 leading-relaxed">Запит про <b>дозвіл</b>. <b>Could I</b> звучить більш ввічливо та формально, ніж <b>Can I</b>.</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-rose-900"><b>Could I</b> borrow your pen, please?</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-red-50/60 border border-red-100">
+              <div class="font-bold text-red-800 mb-1.5">Can you / Could you ...?</div>
+              <p class="text-xs text-slate-700 leading-relaxed"><b>Прохання</b> до іншої людини щось зробити. <b>Could you</b> — більш ввічливий варіант.</p>
+              <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-red-900"><b>Could you</b> repeat that slowly?</div>
+            </div>
+          </div>
+        `,
+        partA: {
+          title: 'Part A — Grammar Rules (4 items)',
+          instruction: 'Визначте функцію кожної фрази.',
+          items: [
+            {
+              prompt: '<i>"<b>Shall I</b> carry your suitcase?"</i> — This is:',
+              type: 'select', options: ['an offer to help', 'a suggestion for us together', 'asking for permission', 'a polite request'],
+              answer: 'an offer to help', hint: 'Shall I...? = пропозиція допомоги від себе.'
+            },
+            {
+              prompt: '<i>"<b>Shall we</b> go for a walk?"</i> — This is:',
+              type: 'select', options: ['an offer to help', 'a suggestion for us together', 'asking for permission', 'a polite desire'],
+              answer: 'a suggestion for us together', hint: 'Shall we...? = ідея/пропозиція щось зробити разом.'
+            },
+            {
+              prompt: '<i>"<b>Could I</b> open the window?"</i> — This is:',
+              type: 'select', options: ['an offer to help', 'a suggestion for us together', 'asking for permission', 'a polite request'],
+              answer: 'asking for permission', hint: 'Could I...? = запитати дозволу.'
+            },
+            {
+              prompt: '<i>"<b>Could you</b> speak more slowly?"</i> — This is:',
+              type: 'select', options: ['an offer to help', 'a suggestion for us together', 'asking for permission', 'a polite request'],
+              answer: 'a polite request', hint: 'Could you...? = ввічливе прохання до співрозмовника.'
+            }
+          ]
+        },
+        partB: {
+          title: 'Part B — Sentence Practice (8 sentences)',
+          instruction: 'Оберіть найкращий ввічливий вираз для кожної життєвої ситуації.',
+          items: [
+            {
+              before: '(In a café)', after: 'a cappuccino and a croissant, please.',
+              type: 'select', options: ['I’d like', 'Shall I', 'Could you', 'Do I like'],
+              answer: 'I’d like', hint: 'Ввічливе замовлення в кафе → I’d like...'
+            },
+            {
+              before: 'It’s getting dark in here.', after: 'turn on the light?',
+              type: 'select', options: ['Shall I', 'Would I like', 'Can you to', 'Shall I to'],
+              answer: 'Shall I', hint: 'Пропозиція допомоги: «Мені увімкнути світло?»'
+            },
+            {
+              before: '', after: 'tell me the way to the train station, please?',
+              type: 'select', options: ['Could you', 'Could I', 'Shall I', 'Would you like'],
+              answer: 'Could you', hint: 'Ввічливе прохання до перехожого.'
+            },
+            {
+              before: '', after: 'try this jacket on? (In a clothes shop)',
+              type: 'select', options: ['Could I', 'Could you', 'Shall we', 'Would you like'],
+              answer: 'Could I', hint: 'Питаємо дозвіл приміряти річ.'
+            },
+            {
+              before: 'We are both free tonight.', after: 'watch a movie?',
+              type: 'select', options: ['Shall we', 'Would I like', 'Can you', 'Could I'],
+              answer: 'Shall we', hint: 'Пропозиція зробити щось разом.'
+            },
+            {
+              before: '', after: 'some more orange juice?',
+              type: 'select', options: ['Would you like', 'Shall I', 'Can you like', 'Could I'],
+              answer: 'Would you like', hint: 'Пропозиція гостю → Would you like...?'
+            },
+            {
+              before: '', after: 'pass me the salt, please?',
+              type: 'select', options: ['Can you', 'Shall I', 'Would you like', 'May I'],
+              answer: 'Can you', hint: 'Просте прохання за столом.'
+            },
+            {
+              before: 'I’m not feeling well.', after: 'leave the class early today?',
+              type: 'select', options: ['Could I', 'Shall we', 'Would you like', 'Could you'],
+              answer: 'Could I', hint: 'Ввічливе прохання про дозвіл.'
+            }
+          ]
+        },
+        partC: {
+          title: 'Part C · Find & Fix the Mistake (6 sentences)',
+          instruction: 'Знайди та виправ помилку: натисни на неправильне слово та впиши правильне.',
+          items: [
+            {
+              sentence: 'Would you like coming to my party on Saturday?',
+              errorIndex: 3,
+              wrongWord: 'coming',
+              correctWord: 'to come',
+              tokens: ['Would', 'you', 'like', 'coming', 'to', 'my', 'party', 'on', 'Saturday?'],
+              hint: 'Після would like вживаємо to + verb (to come).'
+            },
+            {
+              sentence: 'Shall I to close the window for you?',
+              errorIndex: 2,
+              wrongWord: 'to close',
+              correctWord: 'close',
+              tokens: ['Shall', 'I', 'to', 'close', 'the', 'window', 'for', 'you?'],
+              mergeError: [2, 3],
+              hint: 'Після модального Shall вживаємо bare infinitive без "to".'
+            },
+            {
+              sentence: 'Could you borrowing me your pen for a minute?',
+              errorIndex: 2,
+              wrongWord: 'borrowing',
+              correctWord: 'lend',
+              tokens: ['Could', 'you', 'borrowing', 'me', 'your', 'pen', 'for', 'a', 'minute?'],
+              hint: 'Після Could you потрібна початкова форма дієслова (lend — позичити мені).'
+            },
+            {
+              sentence: 'Do you like a cup of coffee, please?',
+              errorIndex: 0,
+              wrongWord: 'Do',
+              correctWord: 'Would',
+              tokens: ['Do', 'you', 'like', 'a', 'cup', 'of', 'coffee,', 'please?'],
+              hint: 'Ввічлива пропозиція зараз → Would you like...?'
+            },
+            {
+              sentence: 'Shall we going for a walk in the park?',
+              errorIndex: 2,
+              wrongWord: 'going',
+              correctWord: 'go',
+              tokens: ['Shall', 'we', 'going', 'for', 'a', 'walk', 'in', 'the', 'park?'],
+              hint: 'Після Shall we завжди вживаємо дієслово без -ing (go).'
+            },
+            {
+              sentence: 'Can I to use your phone for one call?',
+              errorIndex: 2,
+              wrongWord: 'to use',
+              correctWord: 'use',
+              tokens: ['Can', 'I', 'to', 'use', 'your', 'phone', 'for', 'one', 'call?'],
+              mergeError: [2, 3],
+              hint: 'Після Can I не ставимо "to" (Can I use?).'
+            }
+          ]
+        }
+      },
+      {
+        id: 't4',
+        slideIndex: 4,
+        badge: 'Topic 4',
+        time: '~13 min',
+        title: 'Articles & Quantifiers',
+        subtitle: 'a/an, the, zero • many, much, a lot of, little, few, how much/many, too, enough',
+        accent: 'pink',
+        btnClass: 'from-pink-600 to-purple-600',
+        pillClass: 'bg-pink-50 text-pink-700 border-pink-100',
+        reviewTitle: 'Articles & Quantifiers — Правила',
+        reviewTabs: [
+          {
+            label: 'Articles (a/an, the, —)',
+            html: `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-pink-50/70 border border-pink-100">
+                  <div class="font-bold text-pink-800 mb-1.5">a / an</div>
+                  <p class="text-xs text-slate-700 leading-relaxed">Злічувані іменники в однині, коли згадуємо вперше, або професії. <b>a</b> — перед приголосним звуком, <b>an</b> — перед голосним звуком (a, e, i, o, u).</p>
+                  <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-pink-900">a cat • an apple • an hour • a university</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-100">
+                  <div class="font-bold text-purple-800 mb-1.5">the</div>
+                  <p class="text-xs text-slate-700 leading-relaxed">Конкретна річ (вже згадували або очевидно з контексту), унікальні об'єкти (<i>the sun, the moon</i>), найвищий ступінь (<i>the best</i>).</p>
+                  <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-purple-900">I saw a dog. <b>The</b> dog was friendly.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-800 mb-1.5">Zero article (—)</div>
+                  <p class="text-xs text-slate-700 leading-relaxed">Узагальнення (множина або незлічувані), прийоми їжі (<i>breakfast, lunch</i>), види спорту, більшість країн/міст.</p>
+                  <div class="mt-2.5 p-2 rounded-xl bg-white text-xs text-slate-800">I love <b>—</b> music and <b>—</b> cats.</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            label: 'Quantifiers (much, many, few, little, too, enough)',
+            html: `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-pink-50/70 border border-pink-100">
+                  <div class="font-bold text-pink-800 mb-1">many / much / a lot of</div>
+                  <p><b>many</b> + злічувані множина (<i>many friends</i>)<br><b>much</b> + незлічувані (<i>much water</i>)<br><b>a lot of</b> + обидва (найчастіше в ствердженнях).</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100">
+                  <div class="font-bold text-purple-800 mb-1">how many / how much</div>
+                  <p><b>How many</b> + злічувані (<i>How many apples?</i>)<br><b>How much</b> + незлічувані та ціна (<i>How much sugar? / How much is it?</i>).</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-fuchsia-50/70 border border-fuchsia-100">
+                  <div class="font-bold text-fuchsia-800 mb-1">a few / few &nbsp;vs&nbsp; a little / little</div>
+                  <p><b>a few</b> (кілька, достатньо) / <b>few</b> (мало, недостатньо) + злічувані.<br><b>a little</b> (трохи, достатньо) / <b>little</b> (мало, майже немає) + незлічувані.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100">
+                  <div class="font-bold text-rose-800 mb-1">too / enough</div>
+                  <p><b>too</b> + прикметник (<i>занадто</i>: too hot).<br>прикметник + <b>enough</b> (<i>достатньо</i>: warm enough).<br><b>enough</b> + іменник (enough money).</p>
+                </div>
+              </div>
+            `
+          }
+        ],
+        partA: {
+          title: 'Part A — Grammar Rules (5 items)',
+          instruction: 'Швидка перевірка правил артиклів і кількісних слів.',
+          items: [
+            {
+              prompt: 'With <b>uncountable nouns</b> (e.g., water, sugar, money) in questions and negatives we use:',
+              type: 'select', options: ['much', 'many', 'a few', 'few'],
+              answer: 'much', hint: 'З незлічуваними іменниками вживаємо much / how much.'
+            },
+            {
+              prompt: 'Which means <b>“a small number, enough (positive)”</b> with countable nouns?',
+              type: 'select', options: ['a few', 'few', 'a little', 'little'],
+              answer: 'a few', hint: 'a few має позитивний відтінок («кілька, вистачить»).'
+            },
+            {
+              prompt: 'When we mention a singular countable thing for the <b>first time</b>, we use:',
+              type: 'select', options: ['a / an', 'the', 'zero article (—)'],
+              answer: 'a / an', hint: 'Вперше — неозначений артикль a/an.'
+            },
+            {
+              prompt: 'Which word order is <b>correct</b> with an adjective?',
+              type: 'select', options: ['big enough', 'enough big', 'too enough'],
+              answer: 'big enough', hint: 'Прикметник завжди стоїть ПЕРЕД enough.'
+            },
+            {
+              prompt: 'When talking about things <b>in general</b> (e.g., <i>___ coffee is popular</i>), we use:',
+              type: 'select', options: ['zero article (—)', 'the', 'a / an'],
+              answer: 'zero article (—)', hint: 'Для узагальнень артикль не ставимо.'
+            }
+          ]
+        },
+        partB: {
+          title: 'Part B — Sentence Practice (10 sentences)',
+          instruction: 'Оберіть правильний артикль або кількісне слово.',
+          items: [
+            {
+              before: 'I bought', after: 'apple and a banana for lunch.',
+              type: 'select', options: ['a', 'an', 'the', '—'],
+              answer: 'an', hint: 'apple починається з голосного звуку.'
+            },
+            {
+              before: 'Can you close', after: 'door, please? It’s noisy outside.',
+              type: 'select', options: ['a', 'an', 'the', '—'],
+              answer: 'the', hint: 'Конкретні двері, які обоє бачать.'
+            },
+            {
+              before: 'I really love', after: 'music in this film.',
+              type: 'select', options: ['a', 'an', 'the', '—'],
+              answer: 'the', hint: 'Конкретна музика саме в цьому фільмі.'
+            },
+            {
+              before: 'She never eats', after: 'chocolate before dinner.',
+              type: 'select', options: ['a', 'an', 'the', '—'],
+              answer: '—', hint: 'Узагальнення + незлічуваний іменник.'
+            },
+            {
+              before: '', after: 'sugar do you take in your tea?',
+              type: 'select', options: ['How many', 'How much', 'Many', 'Too'],
+              answer: 'How much', hint: 'sugar — незлічуваний іменник.'
+            },
+            {
+              before: 'There are', after: 'people in the café today — it’s completely full!',
+              type: 'select', options: ['a lot of', 'much', 'a little', 'little'],
+              answer: 'a lot of', hint: 'people — множина, стверджувальне речення.'
+            },
+            {
+              before: 'I have', after: 'friends in this city, so I never feel lonely.',
+              type: 'select', options: ['a few', 'few', 'a little', 'little'],
+              answer: 'a few', hint: 'Злічувана множина + позитивний зміст (не самотній).'
+            },
+            {
+              before: 'We have very', after: 'time left! Let’s hurry!',
+              type: 'select', options: ['little', 'a little', 'few', 'a few'],
+              answer: 'little', hint: 'time — незлічуваний; мало часу (треба поспішати).'
+            },
+            {
+              before: 'This tea is', after: 'hot to drink right now.',
+              type: 'select', options: ['too', 'enough', 'many', 'much'],
+              answer: 'too', hint: 'too + adjective = занадто (негативний відтінок).'
+            },
+            {
+              before: 'We don’t have', after: 'chairs for everyone in the room.',
+              type: 'select', options: ['enough', 'too', 'much', 'a little'],
+              answer: 'enough', hint: 'enough + noun = достатня кількість.'
+            }
+          ]
+        },
+        partC: {
+          title: 'Part C · Find & Fix the Mistake (6 sentences)',
+          instruction: 'Знайди та виправ помилку: натисни на неправильне слово та впиши правильне.',
+          items: [
+            {
+              sentence: 'She ate a orange for breakfast this morning.',
+              errorIndex: 2,
+              wrongWord: 'a',
+              correctWord: 'an',
+              tokens: ['She', 'ate', 'a', 'orange', 'for', 'breakfast', 'this', 'morning.'],
+              hint: 'orange починається з голосного звуку → an orange.'
+            },
+            {
+              sentence: 'How many money do you need for the ticket?',
+              errorIndex: 1,
+              wrongWord: 'many',
+              correctWord: 'much',
+              tokens: ['How', 'many', 'money', 'do', 'you', 'need', 'for', 'the', 'ticket?'],
+              hint: 'money — незлічуваний іменник → How much money?'
+            },
+            {
+              sentence: 'This room isn’t enough warm for the baby.',
+              errorIndex: 3,
+              wrongWord: 'enough warm',
+              correctWord: 'warm enough',
+              tokens: ['This', 'room', 'isn’t', 'enough', 'warm', 'for', 'the', 'baby.'],
+              mergeError: [3, 4],
+              hint: 'Прикметник завжди стоїть ПЕРЕД enough (warm enough).'
+            },
+            {
+              sentence: 'There are too much cars on this street today.',
+              errorIndex: 3,
+              wrongWord: 'much',
+              correctWord: 'many',
+              tokens: ['There', 'are', 'too', 'much', 'cars', 'on', 'this', 'street', 'today.'],
+              hint: 'cars — злічуваний іменник у множині → too many cars.'
+            },
+            {
+              sentence: 'We have a few milk left, so we can make tea.',
+              errorIndex: 2,
+              wrongWord: 'a few',
+              correctWord: 'a little',
+              tokens: ['We', 'have', 'a', 'few', 'milk', 'left,', 'so', 'we', 'can', 'make', 'tea.'],
+              mergeError: [2, 3],
+              hint: 'milk — незлічуваний іменник → a little milk.'
+            },
+            {
+              sentence: 'I bought a new bike yesterday. A bike is red.',
+              errorIndex: 6,
+              wrongWord: 'A',
+              correctWord: 'The',
+              tokens: ['I', 'bought', 'a', 'new', 'bike', 'yesterday.', 'A', 'bike', 'is', 'red.'],
+              hint: 'Про велосипед вже згадували раніше → The bike.'
+            }
+          ]
+        }
+      }
+    ];
+
+    /* ============================================================
+       STATE
+       ============================================================ */
+    let currentSlide = 0;
+    const totalSlides = 6;
+    const scores = {}; // key: `${topicId}-${part}` => { correct, total }
+    const partCState = {}; // key: `${topicId}-C-${idx}` => { selectedTokenIdx, userFix }
+
+    // Timer state (50 minutes = 3000s)
+    let remainingSeconds = 50 * 60;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    /* ============================================================
+       RENDER TOPIC SLIDES
+       ============================================================ */
+    function renderTopics() {
+      TOPICS.forEach((topic) => {
+        const section = document.getElementById(`slide-${topic.slideIndex}`);
+        section.innerHTML = `
+          <div class="glass rounded-3xl p-5 sm:p-8">
+            <!-- Header -->
+            <div class="flex flex-wrap items-start justify-between gap-4 pb-5 mb-6 border-b border-slate-200/70">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${topic.pillClass}">${topic.badge}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-900/5 text-slate-600">${topic.time}</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">${topic.title}</h2>
+                <p class="text-sm text-slate-500 mt-1">${topic.subtitle}</p>
+              </div>
+              <button onclick="openReviewModal('${topic.id}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r ${topic.btnClass} text-white text-sm font-semibold shadow-md hover:opacity-95 hover:scale-[1.02] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+                Повторення / Grammar Review
+              </button>
+            </div>
+
+            <!-- Part A -->
+            ${renderExerciseBlock(topic, 'A', topic.partA)}
+
+            <div class="my-7 border-t border-slate-200/70"></div>
+
+            <!-- Part B -->
+            ${renderExerciseBlock(topic, 'B', topic.partB)}
+
+            <div class="my-7 border-t border-slate-200/70"></div>
+
+            <!-- Part C: Find & Fix the Mistake -->
+            ${renderPartCBlock(topic, topic.partC)}
+          </div>
+        `;
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderExerciseBlock(topic, partKey, part) {
+      const itemsHtml = part.items.map((item, idx) => {
+        const inputId = `${topic.id}-${partKey}-${idx}`;
+        const ansId = `ans-${topic.id}-${partKey}-${idx}`;
+        const optionsHtml = item.options
+          .map(opt => `<option value="${escapeAttr(opt)}">${opt}</option>`)
+          .join('');
+
+        const contentHtml = item.prompt
+          ? `<span class="text-sm text-slate-800 leading-relaxed">${idx + 1}. ${item.prompt}</span>
+             <select id="${inputId}" class="quiz-select mt-2 sm:mt-0 sm:ml-2 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+               <option value="">Choose...</option>
+               ${optionsHtml}
+             </select>`
+          : `<span class="text-sm text-slate-800 leading-relaxed">
+               <span class="font-medium text-slate-500 mr-1">${idx + 1}.</span>
+               ${item.before ? `${item.before} ` : ''}
+               <select id="${inputId}" class="quiz-select mx-1 px-3 py-1 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                 <option value="">Choose...</option>
+                 ${optionsHtml}
+               </select>
+               ${item.after ? ` ${item.after}` : ''}
+             </span>`;
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-white/75 border border-slate-200/80 hover:border-slate-300 transition">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex-1 flex flex-wrap items-center">${contentHtml}</div>
+              <button onclick="toggleAnswer('${ansId}')" class="self-start md:self-center shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition">
+                Show Answer
+              </button>
+            </div>
+            <div id="${ansId}" class="hidden answer-box mt-2.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              <b>Answer:</b> <span class="text-emerald-700 font-bold">${item.answer}</span>
+              ${item.hint ? `<span class="text-emerald-800 ml-2">— ${item.hint}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${part.title}</h3>
+              <p class="text-xs text-slate-500">${part.instruction}</p>
+            </div>
+            <span id="score-${topic.id}-${partKey}" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums"></span>
+          </div>
+          <div class="space-y-2.5">
+            ${itemsHtml}
+          </div>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button onclick="checkExercise('${topic.id}', '${partKey}')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r ${topic.btnClass} text-white text-sm font-semibold shadow-sm hover:opacity-95 transition">
+              Check Answers
+            </button>
+            <button onclick="resetExercise('${topic.id}', '${partKey}')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition">
+              Clear
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAnswer(ansId) {
+      const el = document.getElementById(ansId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function checkExercise(topicId, partKey) {
+      const topic = TOPICS.find(t => t.id === topicId);
+      const part = partKey === 'A' ? topic.partA : topic.partB;
+      let correct = 0;
+
+      part.items.forEach((item, idx) => {
+        const input = document.getElementById(`${topicId}-${partKey}-${idx}`);
+        if (!input) return;
+        input.classList.remove('state-correct', 'state-wrong');
+        if (input.value === item.answer) {
+          correct++;
+          input.classList.add('state-correct');
+        } else {
+          input.classList.add('state-wrong');
+        }
+      });
+
+      const scoreEl = document.getElementById(`score-${topicId}-${partKey}`);
+      scoreEl.textContent = `Score: ${correct} / ${part.items.length}`;
+      scoreEl.classList.remove('hidden');
+
+      scores[`${topicId}-${partKey}`] = { correct, total: part.items.length };
+      updateSummarySlide();
+    }
+
+    function normalizeTokens(item) {
+      if (!item.mergeError) return item.tokens;
+      const [start, end] = item.mergeError;
+      const merged = item.tokens.slice(start, end + 1).join(' ');
+      return [
+        ...item.tokens.slice(0, start),
+        merged,
+        ...item.tokens.slice(end + 1)
+      ];
+    }
+
+    function renderPartCBlock(topic, part) {
+      const itemsHtml = part.items.map((item, idx) => {
+        const key = `${topic.id}-C-${idx}`;
+        const ansId = `ans-${key}`;
+        const displayTokens = normalizeTokens(item);
+        const errorDisplayIdx = item.mergeError ? item.mergeError[0] : item.errorIndex;
+
+        const tokensHtml = displayTokens.map((tok, tIdx) => `
+          <span
+            id="tok-${key}-${tIdx}"
+            data-idx="${tIdx}"
+            data-orig="${escapeAttr(tok)}"
+            onclick="selectMistakeToken('${topic.id}', ${idx}, ${tIdx})"
+            class="word-token"
+          >${tok}</span>
+        `).join('');
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-white/75 border border-slate-200/80 hover:border-slate-300 transition">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex-1 text-sm text-slate-800 leading-relaxed">
+                <span class="font-medium text-slate-500 mr-1">${idx + 1}.</span>
+                <span id="tokens-${key}" class="inline-flex flex-wrap items-center gap-0.5">${tokensHtml}</span>
+              </div>
+              <button onclick="togglePartCAnswer('${topic.id}', ${idx}, ${errorDisplayIdx})" class="self-start md:self-center shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition">
+                Show Answer
+              </button>
+            </div>
+
+            <!-- Inline Correction Box -->
+            <div id="fixbox-${key}" class="hidden mt-3 flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs text-slate-500">Виправити <b id="fixlabel-${key}" class="text-slate-800"></b> на:</span>
+              <input
+                id="fixinput-${key}"
+                type="text"
+                placeholder="Type correct word..."
+                onkeydown="if(event.key==='Enter'){confirmPartCFix('${topic.id}', ${idx});}"
+                class="flex-1 min-w-[140px] px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              />
+              <button onclick="confirmPartCFix('${topic.id}', ${idx})" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+                OK
+              </button>
+            </div>
+
+            <!-- Answer Reveal -->
+            <div id="${ansId}" class="hidden answer-box mt-2.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              <b>Fix:</b>
+              <span class="line-through text-red-600 font-semibold">${item.wrongWord}</span>
+              →
+              <span class="text-emerald-700 font-bold">${item.correctWord}</span>
+              ${item.hint ? `<span class="text-emerald-800 ml-2">— ${item.hint}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${part.title}</h3>
+              <p class="text-xs text-slate-500">${part.instruction}</p>
+            </div>
+            <span id="score-${topic.id}-C" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums"></span>
+          </div>
+          <div class="space-y-2.5">
+            ${itemsHtml}
+          </div>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button onclick="checkPartC('${topic.id}')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r ${topic.btnClass} text-white text-sm font-semibold shadow-sm hover:opacity-95 transition">
+              Check Answers
+            </button>
+            <button onclick="resetPartC('${topic.id}')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition">
+              Clear
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMistakeToken(topicId, itemIdx, tokIdx) {
+      const key = `${topicId}-C-${itemIdx}`;
+      const container = document.getElementById(`tokens-${key}`);
+      const allToks = container.querySelectorAll('.word-token');
+
+      allToks.forEach(el => {
+        el.classList.remove('selected', 'fixed-pending', 'token-correct', 'token-wrong');
+        el.textContent = el.dataset.orig;
+      });
+
+      const chosen = document.getElementById(`tok-${key}-${tokIdx}`);
+      chosen.classList.add('selected');
+
+      partCState[key] = { selectedTokenIdx: tokIdx, userFix: '' };
+
+      const fixBox = document.getElementById(`fixbox-${key}`);
+      const fixLabel = document.getElementById(`fixlabel-${key}`);
+      const fixInput = document.getElementById(`fixinput-${key}`);
+
+      fixLabel.textContent = `"${chosen.dataset.orig}"`;
+      fixInput.value = '';
+      fixBox.classList.remove('hidden');
+      fixInput.focus();
+    }
+
+    function confirmPartCFix(topicId, itemIdx) {
+      const key = `${topicId}-C-${itemIdx}`;
+      const state = partCState[key];
+      if (!state) return;
+
+      const fixInput = document.getElementById(`fixinput-${key}`);
+      const val = fixInput.value.trim();
+      if (!val) return;
+
+      state.userFix = val;
+      const chosen = document.getElementById(`tok-${key}-${state.selectedTokenIdx}`);
+      chosen.classList.remove('selected');
+      chosen.classList.add('fixed-pending');
+      chosen.textContent = val;
+
+      document.getElementById(`fixbox-${key}`).classList.add('hidden');
+    }
+
+    function togglePartCAnswer(topicId, itemIdx, errorDisplayIdx) {
+      const key = `${topicId}-C-${itemIdx}`;
+      const ansEl = document.getElementById(`ans-${key}`);
+      const isHidden = ansEl.classList.contains('hidden');
+      ansEl.classList.toggle('hidden');
+
+      const errTok = document.getElementById(`tok-${key}-${errorDisplayIdx}`);
+      if (isHidden && errTok && !errTok.classList.contains('token-correct')) {
+        errTok.classList.add('token-wrong');
+      }
+    }
+
+    function normalizeAnswerText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/[.,!?]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function checkPartC(topicId) {
+      const topic = TOPICS.find(t => t.id === topicId);
+      const part = topic.partC;
+      let correct = 0;
+
+      part.items.forEach((item, idx) => {
+        const key = `${topicId}-C-${idx}`;
+        const state = partCState[key];
+        const expectedIdx = item.mergeError ? item.mergeError[0] : item.errorIndex;
+        const container = document.getElementById(`tokens-${key}`);
+        container.querySelectorAll('.word-token').forEach(el => {
+          el.classList.remove('token-correct', 'token-wrong');
+        });
+
+        const expectedFix = normalizeAnswerText(item.correctWord);
+        const userFix = state ? normalizeAnswerText(state.userFix) : '';
+        const isRightWord = state && state.selectedTokenIdx === expectedIdx;
+        const isRightFix = userFix === expectedFix;
+
+        if (isRightWord && isRightFix) {
+          correct++;
+          const tok = document.getElementById(`tok-${key}-${expectedIdx}`);
+          if (tok) {
+            tok.classList.remove('selected', 'fixed-pending');
+            tok.classList.add('token-correct');
+          }
+        } else {
+          const targetTok = document.getElementById(`tok-${key}-${state ? state.selectedTokenIdx : expectedIdx}`);
+          if (targetTok) {
+            targetTok.classList.remove('selected', 'fixed-pending');
+            targetTok.classList.add('token-wrong');
+          }
+        }
+      });
+
+      const scoreEl = document.getElementById(`score-${topicId}-C`);
+      scoreEl.textContent = `Score: ${correct} / ${part.items.length}`;
+      scoreEl.classList.remove('hidden');
+
+      scores[`${topicId}-C`] = { correct, total: part.items.length };
+      updateSummarySlide();
+    }
+
+    function resetPartC(topicId) {
+      const topic = TOPICS.find(t => t.id === topicId);
+      const part = topic.partC;
+      part.items.forEach((_, idx) => {
+        const key = `${topicId}-C-${idx}`;
+        delete partCState[key];
+        const container = document.getElementById(`tokens-${key}`);
+        if (container) {
+          container.querySelectorAll('.word-token').forEach(el => {
+            el.classList.remove('selected', 'fixed-pending', 'token-correct', 'token-wrong');
+            el.textContent = el.dataset.orig;
+          });
+        }
+        document.getElementById(`fixbox-${key}`)?.classList.add('hidden');
+        document.getElementById(`ans-${key}`)?.classList.add('hidden');
+      });
+      const scoreEl = document.getElementById(`score-${topicId}-C`);
+      if (scoreEl) scoreEl.classList.add('hidden');
+      delete scores[`${topicId}-C`];
+      updateSummarySlide();
+    }
+
+    function resetExercise(topicId, partKey) {
+      const topic = TOPICS.find(t => t.id === topicId);
+      const part = partKey === 'A' ? topic.partA : topic.partB;
+      part.items.forEach((_, idx) => {
+        const input = document.getElementById(`${topicId}-${partKey}-${idx}`);
+        input.value = '';
+        input.classList.remove('state-correct', 'state-wrong');
+        document.getElementById(`ans-${topicId}-${partKey}-${idx}`).classList.add('hidden');
+      });
+      const scoreEl = document.getElementById(`score-${topicId}-${partKey}`);
+      scoreEl.classList.add('hidden');
+      delete scores[`${topicId}-${partKey}`];
+      updateSummarySlide();
+    }
+
+    function resetAllExercises() {
+      TOPICS.forEach(t => {
+        resetExercise(t.id, 'A');
+        resetExercise(t.id, 'B');
+        resetPartC(t.id);
+      });
+    }
+
+    /* ============================================================
+       SUMMARY SLIDE
+       ============================================================ */
+    function updateSummarySlide() {
+      const container = document.getElementById('summaryCards');
+      let grandCorrect = 0;
+      let grandTotal = 0;
+
+      const cardsHtml = TOPICS.map(t => {
+        const total = t.partA.items.length + t.partB.items.length + t.partC.items.length;
+        const cA = scores[`${t.id}-A`]?.correct || 0;
+        const cB = scores[`${t.id}-B`]?.correct || 0;
+        const cC = scores[`${t.id}-C`]?.correct || 0;
+        const got = cA + cB + cC;
+        grandTotal += total;
+        grandCorrect += got;
+        const pct = Math.round((got / total) * 100);
+
+        return `
+          <button onclick="goToSlide(${t.slideIndex})" class="text-left p-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200">${t.badge}</span>
+              <span class="text-sm font-bold tabular-nums">${got} / ${total}</span>
+            </div>
+            <div class="font-bold text-white mb-1">${t.title}</div>
+            <div class="text-[11px] text-indigo-200/80 mb-2 tabular-nums">A: ${cA}/${t.partA.items.length} · B: ${cB}/${t.partB.items.length} · C: ${cC}/${t.partC.items.length}</div>
+            <div class="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-indigo-400 to-emerald-400 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = cardsHtml;
+      document.getElementById('totalScoreDisplay').textContent = `${grandCorrect} / ${grandTotal}`;
+      const overallPct = grandTotal ? Math.round((grandCorrect / grandTotal) * 100) : 0;
+      document.getElementById('totalPercentDisplay').textContent = `${overallPct}% score`;
+
+      const msg = document.getElementById('encouragementText');
+      if (overallPct >= 85) msg.textContent = 'Фантастичний результат! Ви впевнено володієте всіма темами.';
+      else if (overallPct >= 60) msg.textContent = 'Гарна робота! Ще трохи повторення — і буде ідеально.';
+      else if (Object.keys(scores).length > 0) msg.textContent = 'Чудовий початок! Скористайтесь кнопкою «Повторення» на слайдах, щоб закріпити правила.';
+      else msg.textContent = 'Перевірте вправи на попередніх слайдах, щоб побачити свій повний результат.';
+    }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    function renderDots() {
+      const dots = document.getElementById('slideDots');
+      dots.innerHTML = Array.from({ length: totalSlides }, (_, i) => `
+        <button onclick="goToSlide(${i})" title="Slide ${i + 1}" class="h-2 rounded-full transition-all duration-300 ${i === currentSlide ? 'w-6 bg-slate-900' : 'w-2 bg-slate-400/50 hover:bg-slate-500'}"></button>
+      `).join('');
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+      currentSlide = index;
+      document.getElementById(`slide-${currentSlide}`).classList.add('active');
+      document.body.className = `theme-${currentSlide} flex flex-col ${currentSlide === 5 ? 'text-white' : 'text-slate-800'}`;
+
+      // Progress & counters
+      document.getElementById('slideCounterTop').textContent = `${currentSlide + 1} / ${totalSlides}`;
+      document.getElementById('topProgress').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+      renderDots();
+      if (currentSlide === 5) updateSummarySlide();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    /* ============================================================
+       REVIEW MODAL
+       ============================================================ */
+    function openReviewModal(topicId) {
+      const topic = TOPICS.find(t => t.id === topicId);
+      document.getElementById('modalTitle').textContent = topic.reviewTitle;
+      const tabsEl = document.getElementById('modalTabs');
+      const bodyEl = document.getElementById('modalBody');
+
+      if (topic.reviewTabs) {
+        tabsEl.classList.remove('hidden');
+        tabsEl.classList.add('flex');
+        tabsEl.innerHTML = topic.reviewTabs.map((tab, i) => `
+          <button onclick="switchModalTab('${topic.id}', ${i})" id="mtab-${i}" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition ${i === 0 ? 'border-pink-600 text-pink-700 bg-pink-50/50' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+            ${tab.label}
+          </button>
+        `).join('');
+        bodyEl.innerHTML = topic.reviewTabs[0].html;
+      } else {
+        tabsEl.classList.add('hidden');
+        tabsEl.classList.remove('flex');
+        bodyEl.innerHTML = topic.reviewHtml;
+      }
+
+      const modal = document.getElementById('reviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function switchModalTab(topicId, tabIndex) {
+      const topic = TOPICS.find(t => t.id === topicId);
+      topic.reviewTabs.forEach((_, i) => {
+        const btn = document.getElementById(`mtab-${i}`);
+        if (i === tabIndex) {
+          btn.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition border-pink-600 text-pink-700 bg-pink-50/50';
+        } else {
+          btn.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition border-transparent text-slate-500 hover:text-slate-800';
+        }
+      });
+      document.getElementById('modalBody').innerHTML = topic.reviewTabs[tabIndex].html;
+    }
+
+    function closeReviewModal() {
+      const modal = document.getElementById('reviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === 'reviewModal') closeReviewModal();
+    }
+
+    /* ============================================================
+       50-MINUTE LESSON TIMER
+       ============================================================ */
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'Start';
+      } else {
+        timerRunning = true;
+        btn.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds--;
+            document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds);
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = 'Done';
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      remainingSeconds = 50 * 60;
+      document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds);
+      document.getElementById('timerToggleBtn').textContent = 'Start';
+    }
+
+    /* Keyboard arrow navigation */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeReviewModal();
+      if (['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    /* Init */
+    renderTopics();
+    renderDots();
+    updateSummarySlide();
+  </script>
+</body>
+</html>
